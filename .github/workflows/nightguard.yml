@@ -1,0 +1,21 @@
+name: Calendar verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: make test
+      - name: Run additional calendar regression tests
+        run: |
+          for test_file in *.test.mjs; do
+            if [ -f "$test_file" ]; then node --test "$test_file"; fi
+          done
